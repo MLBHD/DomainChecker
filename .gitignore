@@ -1,1 +1,3 @@
-*.txt
+report_*.txt
+.env 
+.vscode/
