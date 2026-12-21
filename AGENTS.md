@@ -1,0 +1,43 @@
+# AGENTS.md
+
+Python script that checks a domain or IP address and prints a risk level. School project, so keep it simple.
+
+## Working With Me
+
+- I am a beginner. Explain in plain words, one small step at a time
+- Give hints and let me write the code, unless I ask for the full answer
+- Code, comments and commit messages in English
+
+## Setup Commands
+
+- Install packages with `pip install -r requirements.txt`
+- Run the script with `python domainchecker.py`
+- Check style with `pylint domainchecker.py --fail-under=8`
+
+## Code Style
+
+- Keep everything in `domainchecker.py`
+- Use the standard library where possible
+- Short functions with a one-line docstring
+- Plain `if`, `for`, `while` and `try/except`
+- Use `timeout=10` on every web request
+- A check that fails returns `None` and counts as skipped, never as clean
+
+## Testing
+
+- Test with `example.com`, `8.8.8.8` and `doesnotexist.invalid`
+- Run the script after every change
+- Never visit or scan the domains, only look them up
+
+## Security
+
+- Never read, print or commit `.env` or API keys
+- Read keys with `os.environ.get()` only
+- Keep `.env` and `report_*.txt` in `.gitignore`
+- Public IP addresses may be saved, no names or emails
+
+## Git
+
+- Commit after each small step that works
+- One branch and pull request per change
+- The pipeline must be green before merging
