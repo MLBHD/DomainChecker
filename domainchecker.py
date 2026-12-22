@@ -1,5 +1,6 @@
 """Domain and IP checker: looks up a domain or IP address and shows a risk level."""
 
+import ipaddress
 import re
 import socket
 
@@ -22,15 +23,28 @@ def is_valid_domain(text):
     pattern = r"^([a-z0-9-]+\.)+(xn--[a-z0-9-]+|[a-z]{2,})$"
     return re.match(pattern, text) is not None
 
+def is_ip(text):
+    """True if the text is a valid IP address, for example 8.8.8.8"""
+    try:
+        ipaddress.ip_address(text)
+        return True
+    except ValueError:
+        return False
+
 
 def main():
-    """Ask for a domain, clean it, check it and find its IP address."""
-    raw = input("Enter a domain: ")
-    domain = clean_input(raw)
+    """Ask for a domain or IP address, clean it, check it and find its IP address."""
+    while True:
+        raw = input("Enter a domain or IP address: ")
+        domain = clean_input(raw)
 
-    if not is_valid_domain(domain):
-        print("Error: invalid domain")
-        return
+        if is_ip(domain) or is_valid_domain(domain):
+            break
+
+        print("Error: invalid domain or IP address, please try again.")
+        again = input("Do you want to try again? (y/n): ")
+        if again.lower() != "y":
+            return
 
     try:
         ip = socket.gethostbyname(domain)
