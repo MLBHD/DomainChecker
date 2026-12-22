@@ -1,0 +1,68 @@
+name: Security checks
+
+# Run on every pull request, and on every push to main
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# The workflow only needs to read the code
+permissions:
+  contents: read
+
+jobs:
+  bandit:
+    name: Bandit (insecure code patterns)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Bandit
+        run: pip install bandit
+
+      # -ll means: only report medium and high severity problems
+      - name: Scan the code with Bandit
+        run: bandit -r . -ll --exclude ./.git
+
+  pip-audit:
+    name: pip-audit (vulnerable packages)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pip-audit
+        run: pip install pip-audit
+
+      - name: Check the packages in requirements.txt
+        run: pip-audit -r requirements.txt
+
+  secret-scan:
+    name: detect-secrets (keys in the code)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install detect-secrets
+        run: pip install detect-secrets
+
+      # Fails if any tracked file looks like it contains a password or API key
+      - name: Scan tracked files for secrets
+        run: git ls-files -z | xargs -0 detect-secrets-hook
