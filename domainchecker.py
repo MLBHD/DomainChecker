@@ -3,6 +3,13 @@
 import ipaddress
 import re
 import socket
+import os
+from dotenv import load_dotenv
+import requests
+
+load_dotenv()
+VT_API_KEY = os.getenv("VT_API_KEY")
+ABUSEIPDB_API_KEY = os.getenv("ABUSEIPDB_API_KEY")
 
 
 def clean_input(text):
@@ -17,7 +24,6 @@ def clean_input(text):
         pass  # leave it as it is, the validity check will reject it
     return text
 
-
 def is_valid_domain(text):
     """True if the text looks like a domain, for example example.com"""
     pattern = r"^([a-z0-9-]+\.)+(xn--[a-z0-9-]+|[a-z]{2,})$"
@@ -31,6 +37,20 @@ def is_ip(text):
     except ValueError:
         return False
 
+def check_virustotal(target, is_an_ip):
+    """Check the target against VirusTotal."""
+    if VT_API_KEY is None:
+        return None # no key, so skip this check
+
+    kind = "ip_addresses" if is_an_ip else "domains"
+    url = "https://www.virustotal.com/api/v3/" + kind + "/" + target
+    response = requests.get(url, headers={"x-apikey": VT_API_KEY}, timeout=10)
+
+    if response.status_code != 200:
+        return None  # something went wrong, so skip this check
+
+    stats = response.json()["data"]["attributes"]["last_analysis_stats"]
+    return stats["malicious"]
 
 def main():
     """Ask for a domain or IP address, clean it, check it and find its IP address."""
@@ -46,10 +66,19 @@ def main():
         if again.lower() != "y":
             return
 
+
     try:
+        malicious = None
         ip = socket.getaddrinfo(domain, None, socket.AF_UNSPEC)[0][4][0]
         print("Domain:", domain)
         print("IP address:", ip)
+        if not is_ip(domain):
+            malicious = check_virustotal(domain, is_an_ip=False)
+        malicious_ip = check_virustotal(ip, is_an_ip=True)
+        if malicious is not None and not is_ip(domain):
+            print("Malicious reports from VirusTotal:", malicious)
+        if malicious_ip is not None:
+            print("Malicious reports from VirusTotal (IP):", malicious_ip)
     except socket.gaierror:
         print("Error: domain did not resolve an IP")
 
