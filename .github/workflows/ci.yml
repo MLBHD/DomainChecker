@@ -1,4 +1,4 @@
-name: CI (compile, pylint, smoke test)
+name: CI (pylint, smoke test)
 
 # Run on every pull request, and on every push to main
 on:
