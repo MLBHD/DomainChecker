@@ -47,7 +47,7 @@ def main():
             return
 
     try:
-        ip = socket.gethostbyname(domain)
+        ip = socket.getaddrinfo(domain, None, socket.AF_UNSPEC)[0][4][0]
         print("Domain:", domain)
         print("IP address:", ip)
     except socket.gaierror:
