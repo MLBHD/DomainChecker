@@ -31,6 +31,9 @@ def is_ip(text):
     except ValueError:
         return False
 
+def unsafe_test():
+    """This function is unsafe. It is for testing purposes only."""
+    eval(input())
 
 def main():
     """Ask for a domain or IP address, clean it, check it and find its IP address."""
