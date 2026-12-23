@@ -8,8 +8,8 @@ from dotenv import load_dotenv
 import requests
 
 load_dotenv()
-VT_API_KEY = os.getenv("VT_API_KEY")
-ABUSEIPDB_API_KEY = os.getenv("ABUSEIPDB_API_KEY")
+VT_API_KEY = os.environ.get("VT_API_KEY")
+ABUSEIPDB_API_KEY = os.environ.get("ABUSEIPDB_API_KEY")
 
 
 def clean_input(text):
@@ -41,16 +41,65 @@ def check_virustotal(target, is_an_ip):
     """Check the target against VirusTotal."""
     if VT_API_KEY is None:
         return None # no key, so skip this check
+    try:
+        kind = "ip_addresses" if is_an_ip else "domains"
+        url = "https://www.virustotal.com/api/v3/" + kind + "/" + target
+        response = requests.get(url, headers={"x-apikey": VT_API_KEY}, timeout=10)
+        if response.status_code != 200:
+            return None  # something went wrong, so skip this check
+        stats = response.json()["data"]["attributes"]["last_analysis_stats"]
+        return stats["malicious"]
+    except (requests.RequestException, KeyError, ValueError):
+        return None  # the request or the answer failed, so skip this check
 
-    kind = "ip_addresses" if is_an_ip else "domains"
-    url = "https://www.virustotal.com/api/v3/" + kind + "/" + target
-    response = requests.get(url, headers={"x-apikey": VT_API_KEY}, timeout=10)
+def check_abuseipdb(ip):
+    """Check the IP against AbuseIPDB."""
+    if ABUSEIPDB_API_KEY is None:
+        return None  # no key, so skip this check
 
-    if response.status_code != 200:
-        return None  # something went wrong, so skip this check
+    try:
+        response = requests.get(
+            "https://api.abuseipdb.com/api/v2/check",
+            headers={"Key": ABUSEIPDB_API_KEY, "Accept": "application/json"},
+            params={"ipAddress": ip, "maxAgeInDays": 90},
+            timeout=10,
+        )
+        if response.status_code != 200:
+            return None
+        return response.json()["data"]["abuseConfidenceScore"]
+    except (requests.RequestException, KeyError, ValueError):
+        return None  # the request or the answer failed, so skip this check
 
-    stats = response.json()["data"]["attributes"]["last_analysis_stats"]
-    return stats["malicious"]
+def malicious_level(malicious):
+    """Return low, medium or high for the VirusTotal count, or None if skipped."""
+    if malicious is None:
+        return None
+    if malicious >= 5:            # 5 or more
+        return "high"
+    if 1 <= malicious <= 4:            # 1 to 4
+        return "medium"
+    return "low"
+
+def abuse_level(score):
+    """Return low, medium or high for the AbuseIPDB score, or None if skipped."""
+    if score is None:
+        return None
+    if score >= 75:            # 75 or more
+        return "high"
+    if 50 <= score < 75:            # 50 to 74
+        return "medium"
+    return "low"
+
+def get_risk(malicious, score):
+    """Return the worse of the two levels, or unknown if both checks were skipped."""
+    levels = [malicious_level(malicious), abuse_level(score)]
+    if "high" in levels:
+        return "high"
+    if "medium" in levels:
+        return "medium"
+    if "low" in levels:
+        return "low"
+    return "unknown"
 
 def main():
     """Ask for a domain or IP address, clean it, check it and find its IP address."""
@@ -66,7 +115,6 @@ def main():
         if again.lower() != "y":
             return
 
-
     try:
         malicious = None
         ip = socket.getaddrinfo(domain, None, socket.AF_UNSPEC)[0][4][0]
@@ -75,10 +123,14 @@ def main():
         if not is_ip(domain):
             malicious = check_virustotal(domain, is_an_ip=False)
         malicious_ip = check_virustotal(ip, is_an_ip=True)
+        abuse_score = check_abuseipdb(ip)
         if malicious is not None and not is_ip(domain):
             print("Malicious reports from VirusTotal:", malicious)
         if malicious_ip is not None:
             print("Malicious reports from VirusTotal (IP):", malicious_ip)
+        if abuse_score is not None:
+            print("Abuse Confidence Score:", abuse_score)
+        print ("Risk level:", get_risk(malicious, abuse_score))
     except socket.gaierror:
         print("Error: domain did not resolve an IP")
 
