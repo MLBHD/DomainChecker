@@ -36,6 +36,11 @@ Python script that checks a domain or IP address and prints a risk level. School
 - Keep `.env` and `report_*.txt` in `.gitignore`
 - Public IP addresses may be saved, no names or emails
 
+## Skills
+
+- Before every commit, follow `skills/security-reviewer/SKILL.md`
+- After every change to `domainchecker.py`, follow `skills/testing/SKILL.md`
+
 ## Git
 
 - Commit after each small step that works
