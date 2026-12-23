@@ -5,7 +5,7 @@ description: Test DomainChecker with a fixed set of safe inputs and check the ou
 
 # Testing DomainChecker
 
-Run these tests after every change to `domaincheck.py`. Report each one as pass or fail, and show the actual output for any fail.
+Run these tests after every change to `domainchecker.py`. Report each one as pass or fail, and show the actual output for any fail.
 
 ## Rules
 - Only look domains up. Never open, visit or scan them.
@@ -17,15 +17,15 @@ Run these tests after every change to `domaincheck.py`. Report each one as pass 
 Run these first. They need no API keys.
 
 ```
-python -m py_compile domaincheck.py
+python -m py_compile domainchecker.py
 pylint $(git ls-files '*.py') --fail-under=8
-printf 'not a domain!\nn\n' | python domaincheck.py
+printf 'not a domain!\nn\n' | python domainchecker.py
 ```
 
 Pass if the script compiles, pylint is 8 or higher, and the last command prints an invalid input message without crashing.
 
 ## Step 2: Input tests
-Run `python domaincheck.py` and type each input.
+Run `python domainchecker.py` and type each input.
 
 | Input | Expected result |
 |-------|-----------------|
