@@ -32,6 +32,12 @@ jobs:
           printf 'not a domain!\nn\n' | python domainchecker.py || code=$?
           test "$code" -eq 1
 
+      - name: Smoke test end of input (expects exit code 130)
+        run: |
+          code=0
+          python domainchecker.py < /dev/null || code=$?
+          test "$code" -eq 130
+
       - name: Smoke test --version flag
         run: python domainchecker.py --version
 
