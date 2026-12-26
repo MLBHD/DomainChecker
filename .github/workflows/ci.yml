@@ -28,3 +28,9 @@ jobs:
 
       - name: Smoke test with invalid input
         run: printf 'not a domain!\nn\n' | python domainchecker.py
+
+      - name: Smoke test --version flag
+        run: python domainchecker.py --version
+
+      - name: Smoke test --help flag
+        run: python domainchecker.py --help

@@ -4,6 +4,7 @@ import ipaddress
 import re
 import socket
 import os
+import argparse
 from dotenv import load_dotenv
 import requests
 
@@ -11,6 +12,13 @@ load_dotenv()
 VT_API_KEY = os.environ.get("VT_API_KEY")
 ABUSEIPDB_API_KEY = os.environ.get("ABUSEIPDB_API_KEY")
 
+VERSION = "0.1.0"
+
+def parse_arguments():
+    """Parse command-line arguments for the Domain and IP checker."""
+    parser = argparse.ArgumentParser(description="Domain and IP checker")
+    parser.add_argument("--version", action="version", version=f"DomainChecker {VERSION}")
+    return parser.parse_args()
 
 def clean_input(text):
     """Remove spaces, capital letters, https:// and anything after a /"""
@@ -103,6 +111,7 @@ def get_risk(malicious, score):
 
 def main():
     """Ask for a domain or IP address, clean it, check it and find its IP address."""
+    parse_arguments()  # just to handle --version, we don't need the result
     while True:
         raw = input("Enter a domain or IP address: ")
         domain = clean_input(raw)
