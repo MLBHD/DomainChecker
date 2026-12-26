@@ -17,6 +17,7 @@ VERSION = "0.1.0"
 EXIT_OK = 0
 EXIT_INVALID_INPUT = 1
 EXIT_NO_RESOLVE = 2
+EXIT_INTERRUPTED = 130
 
 def parse_arguments():
     """Parse command-line arguments for the Domain and IP checker."""
@@ -151,4 +152,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (KeyboardInterrupt, EOFError):
+        print("\nInterrupted by user.")
+        sys.exit(EXIT_INTERRUPTED)
