@@ -6,12 +6,6 @@ import socket
 import os
 import argparse
 import sys
-from dotenv import load_dotenv
-import requests
-
-load_dotenv()
-VT_API_KEY = os.environ.get("VT_API_KEY")
-ABUSEIPDB_API_KEY = os.environ.get("ABUSEIPDB_API_KEY")
 
 VERSION = "0.1.0"
 MIN_PYTHON = (3, 9)  # minimum required Python version
@@ -20,6 +14,18 @@ EXIT_INVALID_INPUT = 1
 EXIT_NO_RESOLVE = 2
 EXIT_INTERRUPTED = 130
 EXIT_ENVIRONMENT = 3
+
+try:
+    from dotenv import load_dotenv
+    import requests
+except ImportError as error:
+    print(f"Error: missing required package '{error.name}'. "
+          "Please run 'pip install -r requirements.txt'")
+    sys.exit(EXIT_ENVIRONMENT)
+
+load_dotenv()
+VT_API_KEY = os.environ.get("VT_API_KEY")
+ABUSEIPDB_API_KEY = os.environ.get("ABUSEIPDB_API_KEY")
 
 def parse_arguments():
     """Parse command-line arguments for the Domain and IP checker."""
