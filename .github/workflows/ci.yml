@@ -26,8 +26,11 @@ jobs:
       - name: Check code style with pylint
         run: pylint $(git ls-files '*.py') --fail-under=8
 
-      - name: Smoke test with invalid input
-        run: printf 'not a domain!\nn\n' | python domainchecker.py
+      - name: Smoke test with invalid input (expects exit code 1)
+        run: |
+          code=0
+          printf 'not a domain!\nn\n' | python domainchecker.py || code=$?
+          test "$code" -eq 1
 
       - name: Smoke test --version flag
         run: python domainchecker.py --version
