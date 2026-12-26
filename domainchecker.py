@@ -14,16 +14,25 @@ VT_API_KEY = os.environ.get("VT_API_KEY")
 ABUSEIPDB_API_KEY = os.environ.get("ABUSEIPDB_API_KEY")
 
 VERSION = "0.1.0"
+MIN_PYTHON = (3, 9)  # minimum required Python version
 EXIT_OK = 0
 EXIT_INVALID_INPUT = 1
 EXIT_NO_RESOLVE = 2
 EXIT_INTERRUPTED = 130
+EXIT_ENVIRONMENT = 3
 
 def parse_arguments():
     """Parse command-line arguments for the Domain and IP checker."""
     parser = argparse.ArgumentParser(description="Domain and IP checker")
     parser.add_argument("--version", action="version", version=f"DomainChecker {VERSION}")
     return parser.parse_args()
+
+def check_python_version():
+    """Check if the current Python version meets the minimum requirement."""
+    if sys.version_info < MIN_PYTHON:
+        print(f"Error: Python {MIN_PYTHON[0]}.{MIN_PYTHON[1]} or higher is required, "
+              f"you have {sys.version_info.major}.{sys.version_info.minor}.")
+        sys.exit(EXIT_ENVIRONMENT)
 
 def clean_input(text):
     """Remove spaces, capital letters, https:// and anything after a /"""
@@ -117,6 +126,7 @@ def get_risk(malicious, score):
 def main():
     """Ask for a domain or IP address, clean it, check it and find its IP address."""
     parse_arguments()  # just to handle --version, we don't need the result
+    check_python_version()
     while True:
         raw = input("Enter a domain or IP address: ")
         domain = clean_input(raw)
