@@ -7,7 +7,7 @@ import os
 import argparse
 import sys
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 MIN_PYTHON = (3, 9)  # minimum required Python version
 EXIT_OK = 0
 EXIT_INVALID_INPUT = 1
@@ -40,6 +40,15 @@ def check_python_version():
               f"you have {sys.version_info.major}.{sys.version_info.minor}.")
         sys.exit(EXIT_ENVIRONMENT)
 
+def warn_missing_keys():
+    """Warn the user if any API keys are missing."""
+    if not VT_API_KEY:
+        print("Warning: VirusTotal API key is missing. "
+              "Please set VT_API_KEY in your .env file to enable VirusTotal checks.")
+    if not ABUSEIPDB_API_KEY:
+        print("Warning: AbuseIPDB API key is missing. "
+              "Please set ABUSEIPDB_API_KEY in your .env file to enable AbuseIPDB checks.")
+
 def clean_input(text):
     """Remove spaces, capital letters, https:// and anything after a /"""
     text = text.strip().lower()
@@ -67,7 +76,7 @@ def is_ip(text):
 
 def check_virustotal(target, is_an_ip):
     """Check the target against VirusTotal."""
-    if VT_API_KEY is None:
+    if not VT_API_KEY:
         return None # no key, so skip this check
     try:
         kind = "ip_addresses" if is_an_ip else "domains"
@@ -82,7 +91,7 @@ def check_virustotal(target, is_an_ip):
 
 def check_abuseipdb(ip):
     """Check the IP against AbuseIPDB."""
-    if ABUSEIPDB_API_KEY is None:
+    if not ABUSEIPDB_API_KEY:
         return None  # no key, so skip this check
 
     try:
@@ -133,6 +142,7 @@ def main():
     """Ask for a domain or IP address, clean it, check it and find its IP address."""
     parse_arguments()  # just to handle --version, we don't need the result
     check_python_version()
+    warn_missing_keys()
     while True:
         raw = input("Enter a domain or IP address: ")
         domain = clean_input(raw)
