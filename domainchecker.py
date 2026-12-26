@@ -5,6 +5,7 @@ import re
 import socket
 import os
 import argparse
+import sys
 from dotenv import load_dotenv
 import requests
 
@@ -13,6 +14,9 @@ VT_API_KEY = os.environ.get("VT_API_KEY")
 ABUSEIPDB_API_KEY = os.environ.get("ABUSEIPDB_API_KEY")
 
 VERSION = "0.1.0"
+EXIT_OK = 0
+EXIT_INVALID_INPUT = 1
+EXIT_NO_RESOLVE = 2
 
 def parse_arguments():
     """Parse command-line arguments for the Domain and IP checker."""
@@ -122,7 +126,7 @@ def main():
         print("Error: invalid domain or IP address, please try again.")
         again = input("Do you want to try again? (y/n): ")
         if again.lower() != "y":
-            return
+            return EXIT_INVALID_INPUT
 
     try:
         malicious = None
@@ -140,8 +144,11 @@ def main():
         if abuse_score is not None:
             print("Abuse Confidence Score:", abuse_score)
         print ("Risk level:", get_risk(malicious, abuse_score))
+        return EXIT_OK
     except socket.gaierror:
         print("Error: domain did not resolve an IP")
+        return EXIT_NO_RESOLVE
 
 
-main()
+if __name__ == "__main__":
+    sys.exit(main())
