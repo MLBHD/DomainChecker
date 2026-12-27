@@ -70,3 +70,64 @@ Risk level: low
 python domainchecker.py --version
 python domainchecker.py --help
 ```
+
+### Exit codes
+The script ends with an exit code that tells you what happened. This is useful when
+you run it from another script.
+
+| Code | Meaning | When it happens |
+|------|---------|-----------------|
+| 0 | OK | The check finished. This includes missing API keys, because a missing key only skips that check and gives a warning. |
+| 1 | Invalid input | The input is not a valid domain or IP address, for example `999.1.1.1`, and you answered `n` to "try again". |
+| 2 | Not resolved | The domain did not resolve an IP address, for example `doesnotexist.invalid` (see the note below). |
+| 3 | Environment error | A required package is missing, or Python is older than 3.9. |
+| 130 | Interrupted | You pressed Ctrl+C, or the input ended before an answer was given. |
+
+> **Note:** `argparse` also uses exit code `2` when you give an unknown flag, for
+> example `--foo`. So code `2` can mean either "the domain did not resolve an IP
+> address" or "wrong command-line option". The error message tells you which one it is.
+
+To see the code after a run:
+Linux and macOS:
+```
+echo $?
+```
+Windows PowerShell:
+```
+echo $LASTEXITCODE
+```
+Windows Command Prompt:
+```
+echo %ERRORLEVEL%
+```
+
+## How it works
+
+```mermaid
+flowchart TD
+    A([Start]) --> B{"Required package missing?"}
+    B -- yes --> E3([Exit 3])
+    B -- no --> C{"Flags given?"}
+    C -- "--version or --help" --> D[Print the text]
+    D --> E0([Exit 0])
+    C -- "unknown flag" --> E2([Exit 2])
+    C -- none --> F{"Python older than 3.9?"}
+    F -- yes --> E3
+    F -- no --> G[Warn if API keys are missing]
+    G --> H[Ask for a domain or IP address]
+    H --> I[Clean the input]
+    I --> J{"Valid domain or IP?"}
+    J -- no --> K{"Try again?"}
+    K -- yes --> H
+    K -- no --> E1([Exit 1])
+    J -- yes --> L[DNS lookup]
+    L --> M{"IP found?"}
+    M -- no --> E2
+    M -- yes --> N["VirusTotal check, skipped if it fails"]
+    N --> O["AbuseIPDB check, skipped if it fails"]
+    O --> P["Risk level: the worse of VirusTotal domain and AbuseIPDB"]
+    P --> Q[Print the result]
+    Q --> E0
+```
+
+Pressing Ctrl+C, or ending the input, at any point ends the script with exit code 130.
