@@ -100,3 +100,34 @@ Windows Command Prompt:
 ```
 echo %ERRORLEVEL%
 ```
+
+## How it works
+
+```mermaid
+flowchart TD
+    A([Start]) --> B{"Required package missing?"}
+    B -- yes --> E3([Exit 3])
+    B -- no --> C{"Flags given?"}
+    C -- "--version or --help" --> D[Print the text]
+    D --> E0([Exit 0])
+    C -- "unknown flag" --> E2([Exit 2])
+    C -- none --> F{"Python older than 3.9?"}
+    F -- yes --> E3
+    F -- no --> G[Warn if API keys are missing]
+    G --> H[Ask for a domain or IP address]
+    H --> I[Clean the input]
+    I --> J{"Valid domain or IP?"}
+    J -- no --> K{"Try again?"}
+    K -- yes --> H
+    K -- no --> E1([Exit 1])
+    J -- yes --> L[DNS lookup]
+    L --> M{"IP found?"}
+    M -- no --> E2
+    M -- yes --> N["VirusTotal check, skipped if it fails"]
+    N --> O["AbuseIPDB check, skipped if it fails"]
+    O --> P["Risk level: the worse of VirusTotal domain and AbuseIPDB"]
+    P --> Q[Print the result]
+    Q --> E0
+```
+
+Pressing Ctrl+C, or ending the input, at any point ends the script with exit code 130.
