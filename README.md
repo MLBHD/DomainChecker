@@ -1,7 +1,72 @@
 # DomainChecker
-Ett litet skript som kollar en domän. Den hittar och visar domänens IP address.
+
+A small command-line tool that looks up a domain or IP address and shows a risk level.
+
+## Purpose and goal
+Checking whether a domain or IP address is suspicious normally means visiting several
+websites by hand. DomainChecker does this in one step: you enter a domain or an IP
+address, and it asks VirusTotal and AbuseIPDB about it, then prints a risk level
+(low, medium, high or unknown). It is meant for students and beginners in IT security
+who want a quick first opinion. It only looks things up through the services and never
+visits the domain itself. The risk level is advice, not proof, because services can
+flag harmless sites by mistake.
+
+## Requirements
+- Python 3.9 or newer
+- The packages in `requirements.txt`: `requests` and `python-dotenv`
+- Optional: your own free API keys for VirusTotal and AbuseIPDB
+    - Make an account for each service and get your API key. Do not share your keys with anyone
+    - Without the keys, the checks are skipped and a warning is printed
+    - Risk level will be unknown if keys are not present
+- Internet connection is required to run the script as it uses DNS lookup and API calling
+- Tested on Windows (Python 3.15) and Ubuntu in CI (Python 3.12)
 
 ## Installation
-För att köra detta skript måste python installeras.
-Klona repository och lägg det i en önskad mapp.
-Start en terminal i mappen och skriv: `python domainchecker.py`
+1. Clone the repository:
+   ```
+   git clone https://github.com/MLBHD/DomainChecker.git
+   cd DomainChecker
+   ```
+2. Install the packages:
+   ```
+   pip install -r requirements.txt
+   ```
+3. Copy the example settings file (skip this step if you already have a .env file):
+
+   Windows (Command Prompt):
+   ```
+   copy .env.example .env
+   ```
+   Linux and macOS:
+   ```
+   cp .env.example .env
+   ```
+4. Open `.env` and replace the placeholders with your own keys. Never share this file
+   or commit it. It is listed in `.gitignore`.
+
+## Usage
+Run the script and type a domain or an IP address when asked:
+```
+python domainchecker.py
+```
+Example with `example.com`:
+```
+Enter a domain or IP address: example.com
+Domain: example.com
+IP address: 172.66.147.243
+Malicious reports from VirusTotal: 0
+Malicious reports from VirusTotal (IP): 1
+Abuse Confidence Score: 0
+Risk level: low
+```
+
+### Options
+| Flag | What it does |
+|------|--------------|
+| `--version` | Prints the version number and exits |
+| `--help`, `-h` | Shows the usage text and exits |
+
+```
+python domainchecker.py --version
+python domainchecker.py --help
+```
