@@ -49,6 +49,10 @@ Run the script and type a domain or an IP address when asked:
 ```
 python domainchecker.py
 ```
+Or give the domain or IP address directly, and the script does not ask:
+```
+python domainchecker.py example.com
+```
 Example with `example.com`:
 ```
 Enter a domain or IP address: example.com
@@ -65,12 +69,14 @@ Risk level: low
 ![DomainChecker running on doesnotexist.invalid](docs/exit-code-2.png)
 
 ### Options
-| Flag | What it does |
-|------|--------------|
+| Flag or argument | What it does |
+|------------------|--------------|
+| `target` (optional) | The domain or IP address to check. If left out, the script asks for it. It is cleaned and checked like typed input. If it is not valid, the script prints an error and exits with code 1 (it does not ask again) |
 | `--version` | Prints the version number and exits |
 | `--help`, `-h` | Shows the usage text and exits |
 
 ```
+python domainchecker.py example.com
 python domainchecker.py --version
 python domainchecker.py --help
 ```
@@ -118,10 +124,12 @@ flowchart TD
     C -- none --> F{"Python older than 3.9?"}
     F -- yes --> E3
     F -- no --> G[Warn if API keys are missing]
-    G --> H[Ask for a domain or IP address]
-    H --> I[Clean the input]
+    G --> G2{"Domain given as an argument?"}
+    G2 -- yes --> I[Clean the input]
+    G2 -- no --> H[Ask for a domain or IP address]
+    H --> I
     I --> J{"Valid domain or IP?"}
-    J -- no --> K{"Try again?"}
+    J -- no --> K{"Typed input, and user answers y to try again?"}
     K -- yes --> H
     K -- no --> E1([Exit 1])
     J -- yes --> L[DNS lookup]

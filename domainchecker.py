@@ -7,7 +7,7 @@ import os
 import argparse
 import sys
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 MIN_PYTHON = (3, 9)  # minimum required Python version
 EXIT_OK = 0
 EXIT_INVALID_INPUT = 1
@@ -31,6 +31,8 @@ def parse_arguments():
     """Parse command-line arguments for the Domain and IP checker."""
     parser = argparse.ArgumentParser(description="Domain and IP checker")
     parser.add_argument("--version", action="version", version=f"DomainChecker {VERSION}")
+    parser.add_argument("target", nargs="?",
+                        help="domain or IP address to check (if left out, the script asks for it)")
     return parser.parse_args()
 
 def check_python_version():
@@ -138,21 +140,33 @@ def get_risk(malicious, score):
         return "low"
     return "unknown"
 
-def main():
-    """Ask for a domain or IP address, clean it, check it and find its IP address."""
-    parse_arguments()  # just to handle --version, we don't need the result
-    check_python_version()
-    warn_missing_keys()
+def ask_for_domain():
+    """Ask until the input is valid. Return the cleaned input, or None if the user gives up."""
     while True:
         raw = input("Enter a domain or IP address: ")
         domain = clean_input(raw)
 
         if is_ip(domain) or is_valid_domain(domain):
-            break
+            return domain
 
         print("Error: invalid domain or IP address, please try again.")
         again = input("Do you want to try again? (y/n): ")
         if again.lower() != "y":
+            return None
+
+def main():
+    """Get a domain or IP address, clean it, check it and find its IP address."""
+    args = parse_arguments()
+    check_python_version()
+    warn_missing_keys()
+    if args.target is not None:
+        domain = clean_input(args.target)
+        if not (is_ip(domain) or is_valid_domain(domain)):
+            print("Error: invalid domain or IP address.")
+            return EXIT_INVALID_INPUT
+    else:
+        domain = ask_for_domain()
+        if domain is None:
             return EXIT_INVALID_INPUT
 
     try:
