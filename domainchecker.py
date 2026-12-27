@@ -7,7 +7,7 @@ import os
 import argparse
 import sys
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 MIN_PYTHON = (3, 9)  # minimum required Python version
 EXIT_OK = 0
 EXIT_INVALID_INPUT = 1
