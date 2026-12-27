@@ -60,6 +60,10 @@ Abuse Confidence Score: 0
 Risk level: low
 ```
 
+![DomainChecker running on example.com](docs/example-com.png)
+
+![DomainChecker running on doesnotexist.invalid](docs/exit-code-2.png)
+
 ### Options
 | Flag | What it does |
 |------|--------------|
