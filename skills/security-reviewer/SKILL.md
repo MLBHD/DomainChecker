@@ -29,10 +29,10 @@ Go through each item and answer pass or fail.
 - [ ] `.env.example` has placeholders only, like `your_key_here`
 - [ ] No key, token or password written directly in any `.py` file
 - [ ] Keys are read with `os.environ.get()` only
-- [ ] Keys are not printed, logged, saved in a report or put in an error message
+- [ ] Keys are not printed, logged or put in an error message
 
 **Input and requests**
-- [ ] User input goes through `clean_input` and validation before it is used
+- [ ] User input, both typed and from the command-line argument, goes through `clean_input` and validation before it is used
 - [ ] Every `requests.get` or `requests.post` has a `timeout`
 - [ ] No `verify=False` anywhere
 - [ ] The script only calls the API services, never the domain being checked
@@ -40,11 +40,10 @@ Go through each item and answer pass or fail.
 
 **Dangerous code**
 - [ ] No `eval`, `exec`, `os.system`, `subprocess` with `shell=True`, or `pickle`
-- [ ] No user input put into a file path without cleaning (the report file name uses the cleaned target)
 
 **Personal data**
-- [ ] Saved reports contain only the domain, public IP, check results and risk level
-- [ ] No names, emails or other personal details from WHOIS or RDAP are saved or printed to a file
+- [ ] Printed output contains only the domain, public IP, check results and risk level
+- [ ] No names, emails or other personal details are printed or visible in screenshots
 
 **Packages**
 - [ ] New packages in `requirements.txt` are needed, well known and spelled correctly
