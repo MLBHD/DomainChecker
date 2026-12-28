@@ -57,11 +57,11 @@ Example with `example.com`:
 ```
 Enter a domain or IP address: example.com
 Domain: example.com
-IP address: 172.66.147.243
+IP address: 104.20.23.154
 Malicious reports from VirusTotal: 0
 Malicious reports from VirusTotal (IP): 1
 Abuse Confidence Score: 0
-Risk level: low
+Risk level: medium
 ```
 
 ![DomainChecker running on example.com](docs/example-com.png)
@@ -137,7 +137,7 @@ flowchart TD
     M -- no --> E2
     M -- yes --> N["VirusTotal check, skipped if it fails"]
     N --> O["AbuseIPDB check, skipped if it fails"]
-    O --> P["Risk level: the worse of VirusTotal domain and AbuseIPDB"]
+    O --> P["Risk level: the worse of VirusTotal domain, VirusTotal IP and AbuseIPDB"]
     P --> Q[Print the result]
     Q --> E0
 ```
