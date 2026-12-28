@@ -8,8 +8,7 @@ trust it. Checking by hand means visiting several websites and comparing the ans
 ## Goal
 
 DomainChecker is a small command-line tool. You type in a domain or an IP address, and it
-collects public information from a few free services and shows a simple risk level with
-the reasons behind it.
+collects public information from a few free services and shows a simple risk level.
 
 ## Who it is for
 
@@ -21,9 +20,16 @@ the reasons behind it.
 - Accepts a domain (also subdomains and international names) or an IP address
 - Finds the IP address of a domain with a DNS lookup
 - Asks VirusTotal and AbuseIPDB for warnings
-- Adds extra information: registrar and registration date, open ports and hostnames
 - Counts the warnings and shows a risk level: Low, Medium or High
-- Prints the report in the terminal and can save it as a `.txt` file
+- Prints the report to the terminal
+- Accepts the domain or IP address as a command-line argument
+- Checks for missing packages, Python version and missing API keys
+- Exit codes:
+    - 0: Check is finished
+    - 1: Invalid input
+    - 2: Not resolved or unknown flag
+    - 3: Environment error
+    - 130: Interrupted
 
 ## What it does not do
 
@@ -46,5 +52,7 @@ the reasons behind it.
 
 ## Possible next steps
 
+- Add registrar and registration date, open ports and hostnames
 - RDAP information in the report
 - Checking several domains from a file
+- Save the report as a `.txt` file
