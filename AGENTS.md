@@ -2,6 +2,19 @@
 
 Python script that checks a domain or IP address and prints a risk level. School project, so keep it simple.
 
+## Project map
+
+- `domainchecker.py`: the whole script
+- `skills/security-reviewer/`: checks your changes for security and privacy problems, used before every commit
+- `skills/testing/`: test steps to run after every change of the python script to ensure it passes all tests
+- `VISION.md`: shows the project ideas and what to do in the future
+- `.github/workflows/ci.yml`: this tests the script with smoke tests and pylint in the CI pipeline to ensure the code works correctly
+- `.github/workflows/security.yml`: tests the security of all changes when it goes through the CI pipeline. It includes bandit-test, pip-audit (for vulnerable packages) and detection of secrets
+- `README.md`: what the script does and how to install and use it
+- `docs/`: it holds pictures of two different runs of the script. They are shown in the README
+- `requirements.txt`: used during setup to install required packages
+- `.env.example`: placeholder for API keys, has to be changed into .env for the script to work
+
 ## Working With Me
 
 - I am a beginner. Explain in plain words, one small step at a time
