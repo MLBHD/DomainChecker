@@ -13,7 +13,7 @@ Python script that checks a domain or IP address and prints a risk level. School
 - `README.md`: what the script does and how to install and use it
 - `docs/`: it holds pictures of two different runs of the script. They are shown in the README
 - `requirements.txt`: used during setup to install required packages
-- `.env.example`: placeholder for API keys, has to be changed into .env for the script to work
+- `.env.example`: template for the API keys, copy it to `.env` and add your own keys
 
 ## Working With Me
 
