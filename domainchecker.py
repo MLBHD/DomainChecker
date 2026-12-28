@@ -7,7 +7,7 @@ import os
 import argparse
 import sys
 
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 MIN_PYTHON = (3, 9)  # minimum required Python version
 EXIT_OK = 0
 EXIT_INVALID_INPUT = 1
@@ -129,9 +129,9 @@ def abuse_level(score):
         return "medium"
     return "low"
 
-def get_risk(malicious, score):
-    """Return the worse of the two levels, or unknown if both checks were skipped."""
-    levels = [malicious_level(malicious), abuse_level(score)]
+def get_risk(malicious, malicious_ip, score):
+    """Return the worse of the three levels, or unknown if all three checks were skipped."""
+    levels = [malicious_level(malicious), malicious_level(malicious_ip), abuse_level(score)]
     if "high" in levels:
         return "high"
     if "medium" in levels:
@@ -184,7 +184,7 @@ def main():
             print("Malicious reports from VirusTotal (IP):", malicious_ip)
         if abuse_score is not None:
             print("Abuse Confidence Score:", abuse_score)
-        print ("Risk level:", get_risk(malicious, abuse_score))
+        print ("Risk level:", get_risk(malicious, malicious_ip, abuse_score))
         return EXIT_OK
     except socket.gaierror:
         print("Error: domain did not resolve an IP")
