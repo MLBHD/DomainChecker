@@ -1,6 +1,6 @@
 ---
 name: testing
-description: Test DomainChecker with a fixed set of safe inputs and check the output. Use after any change to domaincheck.py and before opening a pull request.
+description: Test DomainChecker with a fixed set of safe inputs and check the output. Use after any change to domainchecker.py and before opening a pull request.
 ---
 
 # Testing DomainChecker
@@ -11,7 +11,6 @@ Run these tests after every change to `domainchecker.py`. Report each one as pas
 - Only look domains up. Never open, visit or scan them.
 - Never print or read `.env` or API keys.
 - Test domains (`eicar.org`, `malware.wicar.org`) are harmless test sites made to look bad to security tools. Results can change, so compare the risk level, not exact numbers.
-- Delete any `report_*.txt` made during testing. They are in `.gitignore`, but never commit them.
 
 ## Step 1: Quick checks (no network needed)
 Run these first. They need no API keys.
@@ -29,29 +28,36 @@ Run `python domainchecker.py` and type each input.
 
 | Input | Expected result |
 |-------|-----------------|
-| `example.com` | IP found, VirusTotal 0, AbuseIPDB 0, risk **Low**, 0 skipped |
+| `example.com` | IP found, VirusTotal 0, VirusTotal (IP) 1, AbuseIPDB 0, risk **Medium**, 0 skipped |
 | `www.example.com` | Subdomain accepted, works like above |
-| `8.8.8.8` | Accepted as an IP, VirusTotal 0, AbuseIPDB 0, risk **Low** |
+| `8.8.8.8` | Accepted as an IP, VirusTotal (IP) 1, AbuseIPDB 0, risk **Medium** |
 | `HTTPS://Example.COM/path` | Cleaned to `example.com`, works like above |
-| `bücher.se` | Accepted (converted to `xn--bcher-kva.se`), no "invalid domain" error |
+| `bücher.se` | Accepted (converted to `xn--bcher-kva.se`), but did not resolve, no checks and no risk level (exit 2) |
 | `not a domain!` | Error: invalid domain or IP, then "Try again? (y/n)" |
 | `999.1.1.1` | Error: invalid input, then "Try again? (y/n)" |
-| `doesnotexist.invalid` | Error: domain did not resolve an IP, domain checks still run, VirusTotal None, risk **Low**, 2 skipped |
+| `doesnotexist.invalid` | Error: domain did not resolve an IP, no checks and no risk level (exit 2)|
 | `eicar.org` | A few vendors flag it, risk probably **Medium** |
 | `malware.wicar.org` | Many vendors flag it, risk probably **High** |
 
 Important: a check that returned `None` counts as **skipped**, never as clean. A skipped check must never be shown as 0 warnings.
 
-## Step 3: Save step
-1. Run `example.com` and answer `y` to "Save report to file?".
-2. Check that `report_example.com.txt` exists and contains the domain, the IP, the check results and the risk level.
-3. Check that it contains no API key and no names or emails.
-4. Delete the file.
-
-## Step 4: Missing key test
+## Step 3: Missing key test
 1. Temporarily rename `.env` to `.env.bak` (do not open it).
-2. Run `example.com`. The script must not crash. Both checks must show as skipped.
+2. Run `example.com`. The script must not crash. It must print two warnings, no VirusTotal or AbuseIPDB results, and the risk level **unknown**.
 3. Rename `.env.bak` back to `.env`.
+
+## Step 4: Command-line tests
+
+Run these in Git Bash. To see the exit code, run `echo $?` right after a command.
+
+| Command | Expected result |
+|---------|-----------------|
+| `python domainchecker.py example.com` | Checks the domain without asking for input, exit 0 |
+| `python domainchecker.py "not a domain!"` | Error: invalid domain or IP address, exit 1 |
+| `python domainchecker.py --version` | Display version information, exit 0 |
+| `python domainchecker.py --help` | Display help information, exit 0 |
+| `python domainchecker.py --wrong` | Error: unrecognized arguments, exit 2 |
+| `python domainchecker.py < /dev/null` | Prints "Interrupted by user.", exit 130 |
 
 ## Report
 End with a short table: test, pass or fail. If anything failed, say what was expected, what happened, and which function is the likely cause. Do not fix anything unless asked.
