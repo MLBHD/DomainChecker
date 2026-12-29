@@ -58,9 +58,9 @@ Example with `example.com`:
 Enter a domain or IP address: example.com
 Domain: example.com
 IP address: 104.20.23.154
-Malicious reports from VirusTotal: 0
+Malicious reports from VirusTotal (domain): 0
 Malicious reports from VirusTotal (IP): 1
-Abuse Confidence Score: 0
+AbuseIPDB score: 0
 Risk level: medium
 ```
 
