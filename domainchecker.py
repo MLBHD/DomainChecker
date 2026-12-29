@@ -172,7 +172,8 @@ def main():
     try:
         malicious = None
         ip = socket.getaddrinfo(domain, None, socket.AF_UNSPEC)[0][4][0]
-        print("Domain:", domain)
+        if not is_ip(domain):
+            print("Domain:", domain)
         print("IP address:", ip)
         if not is_ip(domain):
             malicious = check_virustotal(domain, is_an_ip=False)
