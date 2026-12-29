@@ -89,7 +89,7 @@ you run it from another script.
 |------|---------|-----------------|
 | 0 | OK | The check finished. This includes missing API keys, because a missing key only skips that check and gives a warning. |
 | 1 | Invalid input | The input is not a valid domain or IP address, for example `999.1.1.1`, and you answered `n` to "try again". |
-| 2 | Not resolved | The domain did not resolve an IP address, for example `doesnotexist.invalid` (see the note below). |
+| 2 | Not resolved | The domain did not resolve an IP address, for example `doesnotexist.invalid` (see the note below). This also happens for a domain when there is no internet connection. |
 | 3 | Environment error | A required package is missing, or Python is older than 3.9. |
 | 130 | Interrupted | You pressed Ctrl+C, or the input ended before an answer was given. |
 

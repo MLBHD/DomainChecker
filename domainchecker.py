@@ -7,7 +7,7 @@ import os
 import argparse
 import sys
 
-VERSION = "0.3.1"
+VERSION = "0.3.2"
 MIN_PYTHON = (3, 9)  # minimum required Python version
 EXIT_OK = 0
 EXIT_INVALID_INPUT = 1
@@ -188,7 +188,8 @@ def main():
         print ("Risk level:", get_risk(malicious, malicious_ip, abuse_score))
         return EXIT_OK
     except socket.gaierror:
-        print("Error: domain did not resolve an IP")
+        print("Error: domain did not resolve an IP. "
+              "Check if the domain is valid or if your internet connection is working.")
         return EXIT_NO_RESOLVE
 
 
