@@ -7,7 +7,7 @@ import os
 import argparse
 import sys
 
-VERSION = "0.3.2"
+VERSION = "0.3.3"
 MIN_PYTHON = (3, 9)  # minimum required Python version
 EXIT_OK = 0
 EXIT_INVALID_INPUT = 1
@@ -154,6 +154,13 @@ def ask_for_domain():
         if again.lower() != "y":
             return None
 
+def print_result(label, value):
+    """Print one check result, or that it was skipped."""
+    if value is None:
+        print(f"{label}: skipped (no API key or error)")
+    else:
+        print(f"{label}: {value}")
+
 def main():
     """Get a domain or IP address, clean it, check it and find its IP address."""
     args = parse_arguments()
@@ -179,12 +186,10 @@ def main():
             malicious = check_virustotal(domain, is_an_ip=False)
         malicious_ip = check_virustotal(ip, is_an_ip=True)
         abuse_score = check_abuseipdb(ip)
-        if malicious is not None and not is_ip(domain):
-            print("Malicious reports from VirusTotal:", malicious)
-        if malicious_ip is not None:
-            print("Malicious reports from VirusTotal (IP):", malicious_ip)
-        if abuse_score is not None:
-            print("Abuse Confidence Score:", abuse_score)
+        if not is_ip(domain):
+            print_result("Malicious reports from VirusTotal (domain)", malicious)
+        print_result("Malicious reports from VirusTotal (IP)", malicious_ip)
+        print_result("AbuseIPDB score", abuse_score)
         print ("Risk level:", get_risk(malicious, malicious_ip, abuse_score))
         return EXIT_OK
     except socket.gaierror:

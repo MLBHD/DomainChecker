@@ -43,7 +43,7 @@ Important: a check that returned `None` counts as **skipped**, never as clean. A
 
 ## Step 3: Missing key test
 1. Temporarily rename `.env` to `.env.bak` (do not open it).
-2. Run `example.com`. The script must not crash. It must print two warnings, no VirusTotal or AbuseIPDB results, and the risk level **unknown**.
+2. Run `example.com`. The script must not crash. It must print two warnings, VirusTotal and AbuseIPDB will show as skipped, and the risk level **unknown**.
 3. Rename `.env.bak` back to `.env`.
 
 ## Step 4: Command-line tests
