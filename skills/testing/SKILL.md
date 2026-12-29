@@ -30,7 +30,7 @@ Run `python domainchecker.py` and type each input.
 |-------|-----------------|
 | `example.com` | IP found, VirusTotal 0, VirusTotal (IP) 1, AbuseIPDB 0, risk **Medium**, 0 skipped |
 | `www.example.com` | Subdomain accepted, works like above |
-| `8.8.8.8` | Accepted as an IP, VirusTotal (IP) 1, AbuseIPDB 0, risk **Medium** |
+| `8.8.8.8` | Accepted as an IP, VirusTotal (IP) 0 or 1, AbuseIPDB 0, risk **Low** or **Medium** |
 | `HTTPS://Example.COM/path` | Cleaned to `example.com`, works like above |
 | `bücher.se` | Accepted (converted to `xn--bcher-kva.se`), but did not resolve, no checks and no risk level (exit 2) |
 | `not a domain!` | Error: invalid domain or IP, then "Try again? (y/n)" |
