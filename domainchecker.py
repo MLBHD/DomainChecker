@@ -162,7 +162,7 @@ def print_result(label, value):
         print(f"{label}: {value}")
 
 def main():
-    """Get a domain or IP address, clean it, check it and find its IP address."""
+    """Get a domain or IP address, check its reputation and print the risk level."""
     args = parse_arguments()
     check_python_version()
     warn_missing_keys()
